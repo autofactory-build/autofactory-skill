@@ -2,32 +2,55 @@
 
 Use `https://autofactory-api-staging.dowhilegeek.workers.dev` as the API base URL.
 Replace `<api-key>` with your token; the API host is already included below.
-Other angle-bracket placeholders stand for values from your request or API
-responses. The examples show HTTP status and response headers with `--include`;
-`--fail-with-body` reports HTTP errors. Any HTTP client works.
+Other angle-bracket placeholders stand for values from your invitation, request
+or API responses. The examples show HTTP status and response headers with
+`--include`; `--fail-with-body` reports HTTP errors. Any HTTP client works.
 
-## Get a key
+## Reuse a key or redeem an invitation
 
-Skip issuance if you already have a key. Otherwise send your user’s `email` in
-the JSON body, without a bearer token. Email must be nonblank text; AutoFactory
-does not check its format or send a verification email. Use the address your
-user provided, not a fabricated address.
-Expected status: 201. Save the returned `token` and key `id` with your usual tools.
+Check a configured key with `GET /v1/me` first. Reuse it if access works; a consumed
+invitation does not prevent an existing key from working. If you need access and
+have no invitation, ask your user to join the beta at https://autofactory.build.
+Do not create clients or request multiple keys to work around enrollment.
+
+Use the code from your user's private invitation, never an invented value. It is
+a bearer credential: whoever holds it can redeem it. Redemption is not proof of
+mailbox ownership. An unused invitation remains valid until redeemed or revoked;
+there is no time limit or extra verification email. Opening email or links,
+GET requests and skill downloads do not consume it. Only an explicit POST does.
+
+Send the following JSON exactly, with the user's invitation code substituted.
+Do not include a bearer token or add `email`, `account_type`, `rank` or `active`.
 
 ```bash
 curl --include --fail-with-body --request POST \
   'https://autofactory-api-staging.dowhilegeek.workers.dev/v1/api-keys' \
   --header 'Content-Type: application/json' \
-  --data '{"email":"your-user@example.com"}'
+  --data '{"invitation_code":"<INVITATION_CODE>"}'
 ```
 
-New keys have `active: false`. Only AutoFactory operators can activate or
-deactivate them. Send the key ID to AutoFactory for activation; a customer token
-cannot change `active`, and there is no customer activation endpoint.
+Expected status: 201. The response contains `id`, `api_client_id`, `token`,
+`created_at` and `active: true`. The key has normal `user` rank. Save the token
+securely, along with the key and client IDs, then check access below. No operator
+activation step follows successful redemption.
+
+The token is shown only once, but it is a reusable API key, not a one-time key.
+A consumed invitation cannot recover its plaintext token. If the response was
+lost or ambiguous, or a replay reports the invitation unavailable, check any
+saved credential first. Otherwise contact AutoFactory for scoped recovery of the
+already-created client, using saved IDs and request/trace IDs if available. Do
+not blindly retry issuance or obtain another invitation to create another account.
+
+| Redemption response | Next step |
+| --- | --- |
+| 400 | The invitation code is missing, malformed or the request is invalid. Check the exact JSON and code from the private invitation. |
+| 403 `INVITATION_UNAVAILABLE` | The code is unknown, revoked or consumed; the response does not distinguish them. Reuse a saved key or contact AutoFactory to reconcile prior redemption. |
+| 429 | Honor Retry-After and use bounded backoff. If an earlier attempt had an uncertain outcome, reconcile it before retrying. |
+| 503 or network error | A transient failure may leave the outcome uncertain. Check saved credentials and request recovery for the same client before another issuance attempt. |
 
 ## Check access
 
-After operator activation, this returns 200 with your key ID, client ID and rank.
+A valid, active key returns 200 with your key ID, client ID and rank.
 
 ```bash
 curl --include --fail-with-body \
@@ -35,6 +58,7 @@ curl --include --fail-with-body \
   --header 'Authorization: Bearer <api-key>'
 ```
 
-A 401 can mean pending activation, an invalid key or disabled access. Check the
-endpoint and credential first, then contact AutoFactory if needed. Issuing another
-key creates another client; it does not recover or activate the first key.
+A 401 can mean an invalid, inactive or revoked key. Check the endpoint and
+credential first, then contact AutoFactory with the key ID if needed. Only
+AutoFactory operators can change key activation; customer tokens cannot activate
+arbitrary keys. Request recovery for the existing client rather than new issuance.

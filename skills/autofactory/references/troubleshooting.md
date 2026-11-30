@@ -5,7 +5,8 @@ AutoFactory diagnose an issue; tokens and signed URLs are not needed in a report
 
 | Response or state | Next step |
 | --- | --- |
-| 401 | Check endpoint and credential. Only AutoFactory operators can change activation; send the key ID to AutoFactory. A 401 alone does not distinguish pending, invalid or disabled access. |
+| 401 | Check endpoint and credential. Existing keys can be inactive, invalid or revoked; a 401 alone does not distinguish them. Only AutoFactory operators can change activation. Contact AutoFactory with the key ID for existing-client recovery, not another key. |
+| 403 `INVITATION_UNAVAILABLE` during redemption | The invitation is unknown, revoked or consumed; the response does not distinguish them. Check saved credentials, then contact AutoFactory to reconcile any prior redemption. Do not create another account. |
 | 403 | The key cannot perform that operation. Check the documented workflow or contact AutoFactory about access. |
 | 404 | Check the saved resource ID and owning account. Missing, inaccessible and archived resources can all be unavailable. |
 | 429 | Honor Retry-After, then use bounded backoff with the same key and resource. |
@@ -29,9 +30,14 @@ AutoFactory diagnose an issue; tokens and signed URLs are not needed in a report
 
 ## Retry details
 
-Issuance returns a token once. Repeating it creates a different client rather than
-recovering the first. Asset reservation and RFQ creation are not assumed
-idempotent either; save IDs as soon as they arrive.
+Invitation redemption shows the reusable token only once. A consumed code cannot
+recover its plaintext token, but it does not block use of the existing key. If a
+redemption response is lost or ambiguous, use saved credentials or ask AutoFactory
+for scoped recovery of the already-created client; do not blindly repeat issuance
+or request a different invitation to create another account. See
+[authentication](authentication.md) for redemption errors and access checks.
+Asset reservation and RFQ creation are not assumed idempotent either; save IDs
+as soon as they arrive.
 
 RFQ edits create a new revision and supersede offers. Ready-quote prices stay as
 history. Quotes do not simply time-expire: an expired hosted session does not

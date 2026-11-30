@@ -4,8 +4,9 @@
 > choose materials and quantities, get a quote, and send your user a checkout link.
 
 Agents handle quoting and order updates. Your user completes hosted checkout.
-Only AutoFactory operators can activate new API keys. The API reports current
-materials, limits, prices and order state.
+Reuse a working API key, or redeem a private beta invitation for an active key.
+Without an invitation, join the beta at https://autofactory.build. The API reports
+current materials, limits, prices and order state.
 
 ## Agent skill
 

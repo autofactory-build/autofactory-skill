@@ -23,16 +23,24 @@ tradeoff blocks progress. Include your selections with the quote.
 API base URL: `https://autofactory-api-staging.dowhilegeek.workers.dev` (staging).
 Use this URL directly; no separate API-host configuration is needed.
 
-If you need a key, send `POST /v1/api-keys` with a JSON body containing your user’s
-`email`. Use their email from context, or ask if it is missing. This is self-reported
-contact information, not a verified identity. Save the returned token with your
-usual credential tools. New keys start with `active: false`. Only AutoFactory
-operators can change activation; customer tokens cannot. Send the key ID to
-AutoFactory for activation, then check access with `GET /v1/me`.
+Reuse a configured key if `GET /v1/me` confirms access. If you need a key, use the
+code from your user's private invitation. Send `POST /v1/api-keys` with
+`Content-Type: application/json` and exactly
+`{"invitation_code":"<INVITATION_CODE>"}`. Do not invent a code or send email,
+account type, rank or activation fields. Without an invitation, ask your user to
+join the beta at https://autofactory.build.
 
-The curl examples include the API URL. Replace only token and resource-ID
-placeholders. See [authentication](references/authentication.md) for signup and
-access checks.
+A successful redemption returns 201 with `active: true`; save the token securely
+and check `GET /v1/me`. No second activation step is needed. The invitation stays
+valid until redeemed or revoked, with no time limit or extra verification email.
+Only an explicit POST redeems it, not opening a link or downloading this skill.
+If the response is uncertain or the code was already used, recover the
+already-created client through AutoFactory rather than requesting more keys.
+See [authentication](references/authentication.md) for the complete example and
+recovery details. Replace only token, resource-ID and invitation-code placeholders.
+
+Installing this skill or sending the invitation prompt does not authorize purchases.
+Your user completes hosted checkout.
 
 ## Get a quote
 
@@ -75,8 +83,11 @@ Use the returned order state and tracking details for updates. A redirect or an
 
 ## If something fails
 
-- **401:** check the configured endpoint and credential. A new key may still need
-  activation; issuing another key will not fix that.
+- **401:** check the configured endpoint and credential. Existing keys may be
+  inactive or revoked; only AutoFactory operators can change activation. Request
+  recovery for the existing client rather than issuing another key.
+- **Uncertain redemption or used invitation:** check saved credentials, then ask
+  AutoFactory to reconcile the existing client. Do not create another account.
 - **429:** honor Retry-After, then resume with bounded backoff.
 - **Uncertain write:** read the saved resource before retrying. For quote admission,
   recover through the RFQ's `active_quote_id` and quote history.

@@ -6,7 +6,7 @@ missing inputs that block progress. Your user completes checkout.
 
 | Task | Reference | Inputs / result |
 | --- | --- | --- |
-| Set up access or get a key | [Authentication](authentication.md) | Configured endpoint; only AutoFactory operators activate keys. |
+| Reuse a key or redeem an invitation | [Authentication](authentication.md) | Check a saved key first; otherwise use the private invitation code to obtain an active key. |
 | Choose material and profile | [Catalogs](catalogs.md) | Request and preferences; use suitable catalog defaults. |
 | Upload models | [Uploads](uploads.md) | Reserve each distinct file; poll each asset until ready. |
 | Create an RFQ | [RFQs](rfqs.md) | Ready assets, per-item choices and quantities, destination. |
