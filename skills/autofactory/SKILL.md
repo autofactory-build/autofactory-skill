@@ -30,9 +30,14 @@ code from your user's private invitation. Send `POST /v1/api-keys` with
 account type, rank or activation fields. Without an invitation, ask your user to
 join the beta at https://autofactory.build.
 
-A successful redemption returns 201 with `active: true`; save the token securely
-and check `GET /v1/me`. No second activation step is needed. The invitation stays
-valid until redeemed or revoked, with no time limit or extra verification email.
+Use credential-safe HTTP tooling to capture the redemption response privately into
+the agent's normal secret storage: never stdout, chat or logs, and no actual secrets in argv.
+Output only non-sensitive status, key and client metadata.
+
+A successful redemption returns 201 with `active: true`; the reusable token is
+shown only once. Keep it private and check `GET /v1/me`. No second activation step
+is needed. The invitation stays valid until redeemed or revoked, with no time limit
+or extra verification email.
 Only an explicit POST redeems it, not opening a link or downloading this skill.
 If the response is uncertain or the code was already used, recover the
 already-created client through AutoFactory rather than requesting more keys.

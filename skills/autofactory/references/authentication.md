@@ -19,19 +19,24 @@ mailbox ownership. An unused invitation remains valid until redeemed or revoked;
 there is no time limit or extra verification email. Opening email or links,
 GET requests and skill downloads do not consume it. Only an explicit POST does.
 
-Send the following JSON exactly, with the user's invitation code substituted.
-Do not include a bearer token or add `email`, `account_type`, `rank` or `active`.
+This is an inert HTTP request example, not a shell command. Send the following
+JSON exactly, with the user's invitation code substituted. Do not include a bearer
+token or add `email`, `account_type`, `rank` or `active`.
 
-```bash
-curl --include --fail-with-body --request POST \
-  'https://autofactory-api-staging.dowhilegeek.workers.dev/v1/api-keys' \
-  --header 'Content-Type: application/json' \
-  --data '{"invitation_code":"<INVITATION_CODE>"}'
+```http
+POST https://autofactory-api-staging.dowhilegeek.workers.dev/v1/api-keys
+Content-Type: application/json
+
+{"invitation_code":"<INVITATION_CODE>"}
 ```
 
+Use credential-safe HTTP tooling to capture the response privately into the
+agent's normal secret storage: never stdout, chat or logs, and no actual secrets in argv.
+Output only non-sensitive status, key and client metadata.
+
 Expected status: 201. The response contains `id`, `api_client_id`, `token`,
-`created_at` and `active: true`. The key has normal `user` rank. Save the token
-securely, along with the key and client IDs, then check access below. No operator
+`created_at` and `active: true`. The key has normal `user` rank. Retain the token
+privately, along with the key and client IDs, then check access below. No operator
 activation step follows successful redemption.
 
 The token is shown only once, but it is a reusable API key, not a one-time key.
