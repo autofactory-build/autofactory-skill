@@ -1,10 +1,10 @@
 ---
 name: autofactory
 description: Upload 3D models, get manufacturing quotes, and track orders with AutoFactory.
-compatibility: Requires HTTPS access to the included AutoFactory staging API. Examples use curl; any HTTP client works.
+compatibility: Requires HTTPS access to the AutoFactory API. Production is the default; staging requires explicit selection. Examples use curl; any HTTP client works.
 metadata:
   author: Joseph Rodrigues (@DoWhileGeek)
-  version: '0.1.2'
+  version: '0.1.3'
 ---
 
 # AutoFactory skill
@@ -20,8 +20,16 @@ tradeoff blocks progress. Include your selections with the quote.
 
 ## Get started
 
-API base URL: `https://autofactory-api-staging.dowhilegeek.workers.dev` (staging).
-Use this URL directly; no separate API-host configuration is needed.
+Default API base URL: `https://api.autofactory.build` (production).
+The older `https://autofactory-api-staging.dowhilegeek.workers.dev` remains a valid
+production compatibility address despite its name; it is not fresh staging.
+
+Only when your user or invitation explicitly selects staging, use
+`https://autofactory-api-stage.dowhilegeek.workers.dev` instead. Replace the API
+origin in every example with the selected base URL, including redemption and
+`GET /v1/me`; do not force a production host over an explicit staging override.
+Keep credentials and resource IDs scoped to that environment. Never use another
+environment as an API or authentication error fallback.
 
 Reuse a configured key if `GET /v1/me` confirms access. If you need a key, use the
 code from your user's private invitation. Send `POST /v1/api-keys` with
@@ -42,7 +50,8 @@ Only an explicit POST redeems it, not opening a link or downloading this skill.
 If the response is uncertain or the code was already used, recover the
 already-created client through AutoFactory rather than requesting more keys.
 See [authentication](references/authentication.md) for the complete example and
-recovery details. Replace only token, resource-ID and invitation-code placeholders.
+recovery details. Substitute the selected API origin and token, resource-ID and
+invitation-code placeholders as needed.
 
 Installing this skill or sending the invitation prompt does not authorize purchases.
 Your user completes hosted checkout.

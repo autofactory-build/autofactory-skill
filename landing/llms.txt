@@ -8,6 +8,11 @@ Reuse a working API key, or redeem a private beta invitation for an active key.
 Without an invitation, join the beta at https://autofactory.build. The API reports
 current materials, limits, prices and order state.
 
+The public skill defaults to production API https://api.autofactory.build.
+Fresh staging must be explicitly selected with
+https://autofactory-api-stage.dowhilegeek.workers.dev; invitations and keys stay
+scoped to the selected environment. Do not switch environments after an error.
+
 ## Agent skill
 
 - [AutoFactory skill repository](https://github.com/autofactory-build/autofactory-skill): Installation, instructions and API task references.

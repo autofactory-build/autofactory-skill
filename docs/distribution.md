@@ -36,6 +36,27 @@ or revocation ends availability. Email opens, link GETs and skill downloads neve
 consume them. There is no additional email-verification or account-portal step.
 The prompt does not authorize purchases; the user completes hosted checkout.
 
+### Staging invitation prompt
+
+Production defaults to `https://api.autofactory.build`. The older
+`https://autofactory-api-staging.dowhilegeek.workers.dev` is still production, not
+fresh staging. Staging invitations must explicitly name the fresh-stage API:
+
+> Download and install the official AutoFactory skill from
+> https://github.com/autofactory-build/autofactory-skill and follow its instructions.
+> Explicitly use `https://autofactory-api-stage.dowhilegeek.workers.dev` for this
+> staging invitation and all API requests, replacing production origins in examples.
+> Reuse my key for this staging API if `GET /v1/me` confirms access; otherwise redeem
+> my staging invitation code `<INVITATION_CODE>`, store the returned API key securely
+> without displaying it, and verify `GET /v1/me` on this same staging API. Keep the
+> code and key out of chat and logs. If redemption is uncertain or the code was
+> already used, recover the existing client through AutoFactory rather than creating
+> another account. Never fall back to production after an API or authentication error.
+
+Substitute a real code only in the private invitation. This prompt does not authorize
+charges, labels, orders or printer actions. Keep staging and production credentials
+and resource IDs separate; never use one environment as an error fallback for another.
+
 ## Landing integration
 
 The `For AI agents` link and the index served at `/llms.txt` should point to

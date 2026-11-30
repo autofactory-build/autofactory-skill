@@ -1,7 +1,17 @@
 # API access
 
-Use `https://autofactory-api-staging.dowhilegeek.workers.dev` as the API base URL.
-Replace `<api-key>` with your token; the API host is already included below.
+Use `https://api.autofactory.build` as the default production API base URL.
+`https://autofactory-api-staging.dowhilegeek.workers.dev` remains a valid production
+compatibility address, not fresh staging. Only an explicit staging selection by
+your user or invitation overrides the base URL with
+`https://autofactory-api-stage.dowhilegeek.workers.dev`.
+Replace the API origin in every example with that selected base URL, including
+redemption and access verification. Some task references still show the production
+compatibility address. Do not force either production host on a staging override.
+Keep invitations, keys and resource IDs scoped to the selected environment; never
+switch environments as an API or authentication error fallback.
+
+Replace `<api-key>` with your privately stored token using credential-safe tooling.
 Other angle-bracket placeholders stand for values from your invitation, request
 or API responses. The examples show HTTP status and response headers with
 `--include`; `--fail-with-body` reports HTTP errors. Any HTTP client works.
@@ -24,7 +34,7 @@ JSON exactly, with the user's invitation code substituted. Do not include a bear
 token or add `email`, `account_type`, `rank` or `active`.
 
 ```http
-POST https://autofactory-api-staging.dowhilegeek.workers.dev/v1/api-keys
+POST https://api.autofactory.build/v1/api-keys
 Content-Type: application/json
 
 {"invitation_code":"<INVITATION_CODE>"}
@@ -33,6 +43,8 @@ Content-Type: application/json
 Use credential-safe HTTP tooling to capture the response privately into the
 agent's normal secret storage: never stdout, chat or logs, and no actual secrets in argv.
 Output only non-sensitive status, key and client metadata.
+When your user pastes an invitation code, keep that code private too. The operator
+decides the recipient email and account type; the redeeming agent does not.
 
 Expected status: 201. The response contains `id`, `api_client_id`, `token`,
 `created_at` and `active: true`. The key has normal `user` rank. Retain the token
@@ -59,7 +71,7 @@ A valid, active key returns 200 with your key ID, client ID and rank.
 
 ```bash
 curl --include --fail-with-body \
-  'https://autofactory-api-staging.dowhilegeek.workers.dev/v1/me' \
+  'https://api.autofactory.build/v1/me' \
   --header 'Authorization: Bearer <api-key>'
 ```
 
